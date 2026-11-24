@@ -7,9 +7,11 @@ import {
   dot,
   type AllTasks,
   type FeatureExtractionPipeline,
+  type TextGenerationPipeline,
   type PipelineType,
   type ProgressCallback,
   type ProgressInfo,
+  type PretrainedModelOptions,
 } from "@huggingface/transformers";
 import { rankChunks } from "./lib/rank";
 import { type Chunk, flattenSiteContentIntoChunks } from "./lib/chunks";
@@ -32,12 +34,12 @@ class MyChatEncoderPipeline {
   static siteData: BotSiteData | null = null;
 
   static async getInstance(progress_callback?: ProgressCallback) {
-    this.instance ??= getInstance(
-      this.task,
-      this.model,
+    const options: PretrainedModelOptions = {
       progress_callback,
-      this.revision,
-    );
+      revision: this.revision,
+      // TODO: Try { device: "webgpu" }, and compare. Should be much faster, but has less support. Figure out how to tell if it is supported from the user's browser version.
+    };
+    this.instance ??= getInstance(this.task, this.model, options);
     return this.instance;
   }
 
@@ -71,20 +73,32 @@ class MyChatEncoderPipeline {
 }
 
 // Question answering (generative) - Decoder
-// TODO:
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 class MyChatDecoderPipeline {
   static task = "text-generation" as const;
+  static model: string = "onnx-community/LFM2.5-350M-ONNX";
+  static instance: Promise<TextGenerationPipeline> | null = null;
+  static options: PretrainedModelOptions = {
+    revision: "2c07371c2e84776cad597f3d813b7d306d292aea",
+    device: "webgpu",
+    dtype: "q4f16",
+  };
+
+  static async getInstance(progress_callback?: ProgressCallback) {
+    const options = {
+      ...this.options,
+      progress_callback,
+    };
+    this.instance ??= getInstance(this.task, this.model, options);
+    return this.instance;
+  }
 }
 
 async function getInstance<T extends PipelineType>(
   task: T,
   model: string,
-  progress_callback?: ProgressCallback,
-  revision?: string,
-  // TODO: Try { device: "webgpu" }, and compare. Should be much faster, but has less support. Figure out how to tell if it is supported from the user's browser version.
+  options?: PretrainedModelOptions,
 ): Promise<AllTasks[T]> {
-  return pipeline(task, model, { progress_callback, revision });
+  return pipeline(task, model, options);
 }
 
 // TODO: Consider if getting the site data needs to be grouped or it should be done separately. Probably together, but think it through more later.
@@ -165,8 +179,35 @@ self.addEventListener("message", async (event) => {
     // TODO: after embedding route to search, if necessary
   }
 
+  if (type === "load-generator") {
+    // To determine download time.
+    let perf = performance.now();
+    console.log(`load-generator: ${perf}`);
+    await MyChatDecoderPipeline.getInstance((x: ProgressInfo) => {
+      self.postMessage({ type, ...x });
+    });
+    perf = performance.now();
+    console.log(`after load-generator await: ${perf}`);
+  }
+
   if (type == "generation") {
     // TODO
+    // get instance, stored in generator
+    // define the messages
+    // const messages = [
+    //   { role: "system", content: "You are a helpful assistant. All of the information is about Marissa..." },
+    //   { role: "user", content: q },
+    // ];
+    // Generate a response
+    // const output = await generator(messages, {
+    //   max_new_tokens: 512,
+    //   do_sample: false,
+    //   streamer: new TextStreamer(generator.tokenizer, {
+    //     skip_prompt: true,
+    //     skip_special_tokens: true,
+    //   }),
+    // });
+    // console.log(output[0].generated_text.at(-1).content);
   }
 
   self.postMessage({

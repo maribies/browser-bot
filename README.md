@@ -108,6 +108,10 @@ Scores are not directly comparable with the 2026-11-19 run: the content, the num
 
 **Results:** [docs/results/2026-11-23-search-ranking.md](docs/results/2026-11-23-search-ranking.md) has a summary table for each group of questions (27 with expected chunks, 12 without), the full 33-chunk ranking for every question, notes, and the conclusions.
 
+##### 2026-11-24: Generator model load, LFM2.5-350M
+
+Moved to [docs/results/2026-11-24-generator-load.md](docs/results/2026-11-24-generator-load.md).
+
 ## Licence
 
 Code is [MIT](LICENSE). The site content in `public/api/` is not covered by the licence: © 2026 Marissa Biesecker, all rights reserved.

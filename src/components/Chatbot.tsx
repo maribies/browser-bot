@@ -4,6 +4,8 @@ export const Chatbot = () => {
   const [ready, setReady] = useState<boolean>(false);
   const [disabled, setDisabled] = useState<boolean>(false);
 
+  const [isGeneratorAllowed, setIsGeneratorAllowed] = useState<boolean>(false);
+
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
 
@@ -18,7 +20,6 @@ export const Chatbot = () => {
     const onMessageReceived = (e: MessageEvent) => {
       switch (e.data.status) {
         case "initiate":
-          setReady(false);
           break;
         case "download":
           // a file download has started
@@ -36,6 +37,12 @@ export const Chatbot = () => {
           setReady(true);
           break;
         case "complete":
+          if (e.data.type === "load-generator") {
+            worker?.current?.postMessage({
+              type: "generation",
+              text: input.trim(),
+            });
+          }
           setDisabled(false);
           break;
       }
@@ -45,7 +52,7 @@ export const Chatbot = () => {
 
     return () =>
       worker?.current?.removeEventListener("message", onMessageReceived);
-  }, []);
+  }, [input, ready]);
 
   const submit = () => {
     setDisabled(true);
@@ -59,6 +66,13 @@ export const Chatbot = () => {
   const loadModel = () => {
     worker?.current?.postMessage({
       type: "load",
+    });
+  };
+
+  const loadGeneration = () => {
+    setIsGeneratorAllowed(true);
+    worker?.current?.postMessage({
+      type: "load-generator",
     });
   };
 
@@ -81,6 +95,9 @@ export const Chatbot = () => {
             />
             <input type="submit" disabled={disabled} onClick={submit} />
           </form>
+          <button disabled={isGeneratorAllowed} onClick={loadGeneration}>
+            Load generation?
+          </button>
           <p>Chatbot results: {output}</p>
         </>
       )}
