@@ -13,7 +13,7 @@
   "experiencesProjects": {
     "browserBot": {
       "overview": "Browser Bot (November 2026 - present). Engineer and product owner. A small chatbot for this portfolio site that runs entirely in the visitor's browser and answers only from the supplied content. Open source.",
-      "roleSummary": "Browser Bot: Sole author. Planned and designed the project, with Claude assisting in summarizing and organizing documents and research, which was then reviewed and tweaked. Code was written by hand, using Claude as a reviewer and rubber duck that only provided hints when asked.",
+      "roleSummary": "Browser Bot: She was the sole author. She planned and designed the project, with Claude assisting in summarizing and organizing documents and research, which she then reviewed and tweaked. She wrote the code by hand, using Claude as a reviewer and rubber duck that only provided hints when asked.",
       "skills": [
         "Browser Bot: Started with a feasibility test before building anything else: can an embedding model and a small generative model load in the browser and answer usefully from the content, and if not, why not?",
         "Browser Bot: Loaded a quantized sentence embedding model (all-MiniLM-L6-v2) in a Web Worker with Transformers.js, pinned to a model revision, and recorded cold and cached load times of about 2 seconds and under 1 second.",
@@ -23,7 +23,7 @@
     },
     "garmentSegmentation": {
       "overview": "Garment Segmentation (September 2026 - present). ML and full-stack engineer. Fine-tuning open-source segmentation models to cut clothing out of ordinary photographs while documenting learning and reasoning as it goes. Open source.",
-      "roleSummary": "Garment Segmentation: Main author. Designed the model-agnostic segmentation interface, ran and hand-triaged the baseline, wrote the referential data validators, and built the FastAPI + React viewer over a PostgreSQL schema.",
+      "roleSummary": "Garment Segmentation: She was the main author. She designed the model-agnostic segmentation interface, ran and hand-triaged the baseline, wrote the referential data validators, and built the project's FastAPI + React viewer over a PostgreSQL schema.",
       "keywords": "Garment Segmentation: Used Image segmentation, Alpha matting, Computer vision, AI model research, Model evaluation, Baseline-first methodology, Dataset curation, Hand-labeled triage, Python, PyTorch, BiRefNet, SegFormer, FastAPI, SQLAlchemy 2.0, PostgreSQL, Docker Compose, React, TypeScript, Tailwind CSS, TanStack Query, Pytest, Uv",
       "skills": [
         "Garment Segmentation: Designed a model-agnostic segmentation interface returning soft alpha rather than binary masks, so adding a model is one class and one registry entry — the intermediate values are where fur, sheer fabric and open lacework live.",
@@ -34,13 +34,13 @@
         "Garment Segmentation: Modeled the dataset in PostgreSQL with nanoid primary keys, native enums for closed vocabularies and array columns for multi-valued fields, each enforced by database constraints rather than application-level checks.",
         "Garment Segmentation: Ran the test suite against PostgreSQL in Docker rather than SQLite, using transaction-per-test rollback, to close the dev/prod parity gap that hides constraint and type-coercion bugs.",
         "Garment Segmentation: Verified the suite had teeth by mutation testing — neutering one check constraint failed 28 tests, and the method exposed an earlier security test that passed with its guard deleted.",
-        "Garment Segmentation: Built a local FastAPI and React/TypeScript viewer serving 24-megapixel originals downscaled and cached beside each model's cut-out and verdict.",
+        "Garment Segmentation: Built a local FastAPI and React/TypeScript viewer to more easily view the project's data, which serves 24-megapixel originals downscaled and cached beside each model's cut-out and verdict.",
         "Garment Segmentation: Analyzed licensing across both model code and training data, establishing that SegFormer's NVIDIA non-commercial terms bar it from a commercial product regardless of the repository's own MIT license."
       ]
     },
     "pixelPup": {
       "overview": "Pixel Pup Garmin Watchface (June 2026 - present). Project Owner for an animated Garmin watchface. Free and open source.",
-      "roleSummary": "Pixel Pup: Designed and implemented a Garmin watchface with cute pixel dog animations using Claude to write most of the code based on prompting, while guiding, reviewing, and testing along the way. Developed and provided the art assets.",
+      "roleSummary": "Pixel Pup: She designed and implemented a Garmin watchface with cute pixel dog animations using Claude to write most of the code based on her prompting, while she guided, reviewed, and tested along the way. She developed and provided the art assets.",
       "keywords": "Pixel Pup: Used Claude, Monkey C, Ideation, Design, Planning, Project management, Open source, Maintenance, Pixel art, Research",
       "skills": [
         "Pixel Pup: Provided product direction and planning, including scope.",

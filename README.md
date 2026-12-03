@@ -120,6 +120,10 @@ Moved to [docs/results/2026-11-24-generator-load.md](docs/results/2026-11-24-gen
 
 [docs/results/2026-12-03-generation-prompts-lfm2.5-350m.md](docs/results/2026-12-03-generation-prompts-lfm2.5-350m.md).
 
+##### 2026-12-03: Generation test, content tweaks, LFM2.5-350M
+
+[docs/results/2026-12-03-generation-content-lfm2.5-350m.md](docs/results/2026-12-03-generation-content-lfm2.5-350m.md).
+
 ## Licence
 
 Code is [MIT](LICENSE). The site content in `public/api/` is not covered by the licence: © 2026 Marissa Biesecker, all rights reserved.
