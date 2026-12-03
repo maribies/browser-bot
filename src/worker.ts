@@ -5,6 +5,8 @@
 import {
   pipeline,
   dot,
+  random,
+  // TextStreamer,
   type AllTasks,
   type FeatureExtractionPipeline,
   type TextGenerationPipeline,
@@ -191,23 +193,90 @@ self.addEventListener("message", async (event) => {
   }
 
   if (type == "generation") {
-    // TODO
-    // get instance, stored in generator
-    // define the messages
-    // const messages = [
-    //   { role: "system", content: "You are a helpful assistant. All of the information is about Marissa..." },
-    //   { role: "user", content: q },
-    // ];
-    // Generate a response
-    // const output = await generator(messages, {
-    //   max_new_tokens: 512,
-    //   do_sample: false,
-    //   streamer: new TextStreamer(generator.tokenizer, {
-    //     skip_prompt: true,
-    //     skip_special_tokens: true,
-    //   }),
-    // });
-    // console.log(output[0].generated_text.at(-1).content);
+    const generator = await MyChatDecoderPipeline.getInstance();
+    // FIXME: Only getting questions and chunks to handfeed for testing
+    const { questions, chunks } = await MyChatEncoderPipeline.getSiteData();
+
+    // TODO: This will be removed after testing. Chunks will come from the embedder and the question from the user
+    // skip certain questions
+    const questionIndexesWithGoodAnswerChunks = [
+      0, 1, 2, 4, 5, 7, 10, 19, 21, 24,
+    ];
+    const questionIndexesWithBadAnswerChunks = [27, 34, 36];
+    const allQuestionsForTesting = questionIndexesWithGoodAnswerChunks.concat(
+      questionIndexesWithBadAnswerChunks,
+    );
+    for (let i = 0; i < questions.length; i++) {
+      const messages = [
+        {
+          role: "system",
+          content:
+            "You answer questions about Marissa using only the text provided. " +
+            'Refer to her in third person, never as "I". ' +
+            "Text with no subject describes Marissa's work. ",
+        },
+      ];
+
+      const question = questions[i];
+      const { q, c } = question;
+      const cCopy = [...c];
+
+      if (!allQuestionsForTesting.includes(i)) {
+        console.log(`Not testing question, ${q}, at index: ${i}`);
+        continue;
+      }
+
+      // Add chunks to the bad answers
+      if (i == 27) {
+        cCopy.push(
+          ...[
+            "experiencesProjects.garmentSegmentation.roleSummary",
+            "experiencesProjects.garmentSegmentation.keywords",
+          ],
+        );
+      }
+      if (i == 34) {
+        cCopy.push("home.info.summary");
+      }
+      if (i == 36) {
+        cCopy.push(
+          ...[
+            "experiencesProjects.garmentSegmentation.keywords",
+            "experiencesProjects.pixelPup.keywords",
+            "experiencesProjects.browserBot.keywords",
+          ],
+        );
+      }
+
+      const chunkText = cCopy
+        .map((id) => chunks.find((chunk) => chunk.id === id)?.text)
+        .join("\n");
+
+      const content = `Text:\n${chunkText}\n\nQuestion:\n${q}`;
+
+      messages.push({ role: "user", content: content });
+
+      random.seed(42); // deterministic answers
+      const startPerf = performance.now();
+      const output = await generator(messages, {
+        max_new_tokens: 120, // Controls the maximum generation length. Be sure to define it, as it usually defaults to a small value.
+        do_sample: true, // Defines whether generation will sample the next token (True), or is greedy instead (False). Most use cases should set this flag to True.
+        temperature: 0.1, // How unpredictable the next selected token will be. High values (>0.8) are good for creative tasks, low values (e.g. <0.4) for tasks that require “thinking”. Requires do_sample=True.
+        top_k: 50,
+        repetition_penalty: 1.05,
+        // streamer: new TextStreamer(generator.tokenizer, {
+        //   skip_prompt: true,
+        //   skip_special_tokens: true,
+        // }),
+      });
+      const endPerf = performance.now();
+      const ms = Math.round(endPerf - startPerf);
+
+      console.log(
+        `question: ${q}, index: ${i}, chunkIds: ${cCopy}, ms: ${ms} =>`,
+        output[0].generated_text.at(-1)?.content,
+      );
+    }
   }
 
   self.postMessage({

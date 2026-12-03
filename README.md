@@ -112,6 +112,10 @@ Scores are not directly comparable with the 2026-11-19 run: the content, the num
 
 Moved to [docs/results/2026-11-24-generator-load.md](docs/results/2026-11-24-generator-load.md).
 
+##### 2026-12-02: Generation test, LFM2.5-350M
+
+[docs/results/2026-12-02-generation-lfm2.5-350m.md](docs/results/2026-12-02-generation-lfm2.5-350m.md).
+
 ## Licence
 
 Code is [MIT](LICENSE). The site content in `public/api/` is not covered by the licence: © 2026 Marissa Biesecker, all rights reserved.

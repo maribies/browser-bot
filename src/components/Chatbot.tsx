@@ -96,7 +96,7 @@ export const Chatbot = () => {
             <input type="submit" disabled={disabled} onClick={submit} />
           </form>
           <button disabled={isGeneratorAllowed} onClick={loadGeneration}>
-            Load generation?
+            Load (and run test) generation?
           </button>
           <p>Chatbot results: {output}</p>
         </>
