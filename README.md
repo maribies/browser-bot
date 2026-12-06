@@ -124,6 +124,10 @@ Moved to [docs/results/2026-11-24-generator-load.md](docs/results/2026-11-24-gen
 
 [docs/results/2026-12-03-generation-content-lfm2.5-350m.md](docs/results/2026-12-03-generation-content-lfm2.5-350m.md).
 
+##### 2026-12-06: Generation test, OCC-RAG-0.6B
+
+[docs/results/2026-12-06-generation-occ-rag-0.6b.md](docs/results/2026-12-06-generation-occ-rag-0.6b.md).
+
 ## Licence
 
 Code is [MIT](LICENSE). The site content in `public/api/` is not covered by the licence: © 2026 Marissa Biesecker, all rights reserved.

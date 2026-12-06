@@ -5,8 +5,8 @@
 import {
   pipeline,
   dot,
-  random,
-  // TextStreamer,
+  // random,
+  TextStreamer,
   type AllTasks,
   type FeatureExtractionPipeline,
   type TextGenerationPipeline,
@@ -77,10 +77,10 @@ class MyChatEncoderPipeline {
 // Question answering (generative) - Decoder
 class MyChatDecoderPipeline {
   static task = "text-generation" as const;
-  static model: string = "onnx-community/LFM2.5-350M-ONNX";
+  static model: string = "occ-ai/OCC-RAG-0.6B-ONNX";
   static instance: Promise<TextGenerationPipeline> | null = null;
   static options: PretrainedModelOptions = {
-    revision: "2c07371c2e84776cad597f3d813b7d306d292aea",
+    revision: "1cb962b376d15f0b5266b669932209c2960c6c4d",
     device: "webgpu",
     dtype: "q4f16",
   };
@@ -207,16 +207,17 @@ self.addEventListener("message", async (event) => {
       questionIndexesWithBadAnswerChunks,
     );
     for (let i = 0; i < questions.length; i++) {
-      const messages = [
-        {
-          role: "system",
-          content:
-            "You answer questions about Marissa using only the text provided. " +
-            'Refer to her in third person, never as "I". ' +
-            "Text with no subject describes Marissa's work. " +
-            "Answer using only the text. If the text only partly answers the question, say what the text does say. Be honest and clear about assumptions. If unsure or the text is unclear, say so, and offer the option to contact Marissa directly for clarification.",
-        },
-      ];
+      // try without first
+      // const messages = [
+      //   {
+      //     role: "system",
+      //     content:
+      //       "You answer questions about Marissa using only the text provided. " +
+      //       'Refer to her in third person, never as "I". ' +
+      //       "Text with no subject describes Marissa's work. " +
+      //       "Answer using only the text. If the text only partly answers the question, say what the text does say. Be honest and clear about assumptions. If unsure or the text is unclear, say so, and offer the option to contact Marissa directly for clarification.",
+      //   },
+      // ];
 
       const question = questions[i];
       const { q, c } = question;
@@ -249,34 +250,48 @@ self.addEventListener("message", async (event) => {
         );
       }
 
-      const chunkText = cCopy
-        .map((id) => chunks.find((chunk) => chunk.id === id)?.text)
-        .join("\n");
+      const documents = cCopy.map((id) => ({
+        text: chunks.find((chunk) => chunk.id === id)?.text ?? "",
+      }));
 
-      const content = `Text:\n${chunkText}\n\nQuestion:\n${q}`;
+      const text = generator.tokenizer.apply_chat_template(
+        [{ role: "user", content: q }],
+        { documents, add_generation_prompt: true, tokenize: false },
+      );
 
-      messages.push({ role: "user", content: content });
+      let raw = "";
 
-      random.seed(42); // deterministic answers
+      // random.seed(42); // deterministic answers
       const startPerf = performance.now();
-      const output = await generator(messages, {
-        max_new_tokens: 120, // Controls the maximum generation length. Be sure to define it, as it usually defaults to a small value.
-        do_sample: true, // Defines whether generation will sample the next token (True), or is greedy instead (False). Most use cases should set this flag to True.
-        temperature: 0.1, // How unpredictable the next selected token will be. High values (>0.8) are good for creative tasks, low values (e.g. <0.4) for tasks that require “thinking”. Requires do_sample=True.
-        top_k: 50,
-        repetition_penalty: 1.05,
-        // streamer: new TextStreamer(generator.tokenizer, {
-        //   skip_prompt: true,
-        //   skip_special_tokens: true,
-        // }),
+      await generator(text, {
+        max_new_tokens: 512, // Controls the maximum generation length. Be sure to define it, as it usually defaults to a small value.
+        do_sample: false, // Defines whether generation will sample the next token (True), or is greedy instead (False). Most use cases should set this flag to True. (occ-ai/OCC-RAG-0.6B-ONNX recommends setting this to false.)
+        // temperature: 0.1, // How unpredictable the next selected token will be. High values (>0.8) are good for creative tasks, low values (e.g. <0.4) for tasks that require “thinking”. Requires do_sample=True.
+        // top_k: 50,
+        // repetition_penalty: 1.05,
+        streamer: new TextStreamer(generator.tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: false,
+          callback_function: (t: string) => {
+            raw += t;
+          },
+        }),
       });
       const endPerf = performance.now();
       const ms = Math.round(endPerf - startPerf);
 
+      const status = raw
+        .match(/<\|status_start\|>([\s\S]*?)<\|status_end\|>/)?.[1]
+        ?.trim();
+      const answer = raw
+        .match(/<\|answer_start\|>([\s\S]*?)(<\|answer_end\|>|$)/)?.[1]
+        ?.trim();
+
       console.log(
         `question: ${q}, index: ${i}, chunkIds: ${cCopy}, ms: ${ms} =>`,
-        output[0].generated_text.at(-1)?.content,
+        { status, answer },
       );
+      console.log(raw);
     }
   }
 
