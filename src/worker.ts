@@ -207,17 +207,14 @@ self.addEventListener("message", async (event) => {
       questionIndexesWithBadAnswerChunks,
     );
     for (let i = 0; i < questions.length; i++) {
-      // try without first
-      // const messages = [
-      //   {
-      //     role: "system",
-      //     content:
-      //       "You answer questions about Marissa using only the text provided. " +
-      //       'Refer to her in third person, never as "I". ' +
-      //       "Text with no subject describes Marissa's work. " +
-      //       "Answer using only the text. If the text only partly answers the question, say what the text does say. Be honest and clear about assumptions. If unsure or the text is unclear, say so, and offer the option to contact Marissa directly for clarification.",
-      //   },
-      // ];
+      const messages = [
+        {
+          role: "system",
+          content:
+            "You answer questions about Marissa. " +
+            "All source documents and text are relevant to and about Marissa (she) and her experiences, work, and projects.",
+        },
+      ];
 
       const question = questions[i];
       const { q, c } = question;
@@ -255,7 +252,7 @@ self.addEventListener("message", async (event) => {
       }));
 
       const text = generator.tokenizer.apply_chat_template(
-        [{ role: "user", content: q }],
+        [messages[0], { role: "user", content: q }],
         { documents, add_generation_prompt: true, tokenize: false },
       );
 
