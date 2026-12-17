@@ -5,7 +5,7 @@
 import {
   pipeline,
   dot,
-  // random,
+  random,
   TextStreamer,
   type AllTasks,
   type FeatureExtractionPipeline,
@@ -77,10 +77,10 @@ class MyChatEncoderPipeline {
 // Question answering (generative) - Decoder
 class MyChatDecoderPipeline {
   static task = "text-generation" as const;
-  static model: string = "occ-ai/OCC-RAG-0.6B-ONNX";
+  static model: string = "onnx-community/Qwen3-0.6B-ONNX-OPT";
   static instance: Promise<TextGenerationPipeline> | null = null;
   static options: PretrainedModelOptions = {
-    revision: "1cb962b376d15f0b5266b669932209c2960c6c4d",
+    revision: "4799e655597b49210adb5c1ebe5b9d3bd04005a0",
     device: "webgpu",
     dtype: "q4f16",
   };
@@ -212,7 +212,10 @@ self.addEventListener("message", async (event) => {
           role: "system",
           content:
             "You answer questions about Marissa. " +
-            "All source documents and text are relevant to and about Marissa (she) and her experiences, work, and projects.",
+            "Use only the text provided. " +
+            'Refer to her in third person, never as "I". ' +
+            "Text with no subject describes Marissa's work. " +
+            "Answer using only the text. If the text only partly answers the question, say what the text does say. Be honest and clear about assumptions. If unsure or the text is unclear, say so, and offer the option to contact Marissa directly for clarification.",
         },
       ];
 
@@ -247,48 +250,47 @@ self.addEventListener("message", async (event) => {
         );
       }
 
-      const documents = cCopy.map((id) => ({
-        text: chunks.find((chunk) => chunk.id === id)?.text ?? "",
-      }));
+      const chunkText = cCopy
+        .map((id) => chunks.find((chunk) => chunk.id === id)?.text)
+        .join("\n");
 
-      const text = generator.tokenizer.apply_chat_template(
-        [messages[0], { role: "user", content: q }],
-        { documents, add_generation_prompt: true, tokenize: false },
-      );
+      const content = `Text:\n${chunkText}\n\nQuestion:\n${q}`;
 
-      let raw = "";
+      messages.push({ role: "user", content: content });
 
-      // random.seed(42); // deterministic answers
+      const text = generator.tokenizer.apply_chat_template(messages, {
+        tokenize: false,
+        add_generation_prompt: true,
+        // @ts-expect-error enable_thinking isn't in ApplyChatTemplateOptions, but extra keys are passed to the chat template
+        enable_thinking: false,
+      });
+      console.log(text);
+
+      random.seed(42); // deterministic answers
       const startPerf = performance.now();
-      await generator(text, {
+      const output = await generator(text, {
         max_new_tokens: 512, // Controls the maximum generation length. Be sure to define it, as it usually defaults to a small value.
-        do_sample: false, // Defines whether generation will sample the next token (True), or is greedy instead (False). Most use cases should set this flag to True. (occ-ai/OCC-RAG-0.6B-ONNX recommends setting this to false.)
-        // temperature: 0.1, // How unpredictable the next selected token will be. High values (>0.8) are good for creative tasks, low values (e.g. <0.4) for tasks that require “thinking”. Requires do_sample=True.
-        // top_k: 50,
+        do_sample: true, // Defines whether generation will sample the next token (True), or is greedy instead (False). Most use cases should set this flag to True.
+        temperature: 0.7, // How unpredictable the next selected token will be. High values (>0.8) are good for creative tasks, low values (e.g. <0.4) for tasks that require “thinking”. Requires do_sample=True.
+        // recommended by the base model
+        top_k: 20, // recommended by the base model
+        top_p: 0.8, // recommended by the base model
+        min_p: 0, // recommended by the base model, but likely has no effect
         // repetition_penalty: 1.05,
+        // tokenizer_encode_kwargs: { enable_thinking: false }, // true is default for this model. needed here if not manually applying chat template.
         streamer: new TextStreamer(generator.tokenizer, {
           skip_prompt: true,
-          skip_special_tokens: false,
-          callback_function: (t: string) => {
-            raw += t;
-          },
+          skip_special_tokens: true,
         }),
+        return_full_text: false,
       });
       const endPerf = performance.now();
       const ms = Math.round(endPerf - startPerf);
 
-      const status = raw
-        .match(/<\|status_start\|>([\s\S]*?)<\|status_end\|>/)?.[1]
-        ?.trim();
-      const answer = raw
-        .match(/<\|answer_start\|>([\s\S]*?)(<\|answer_end\|>|$)/)?.[1]
-        ?.trim();
-
       console.log(
         `question: ${q}, index: ${i}, chunkIds: ${cCopy}, ms: ${ms} =>`,
-        { status, answer },
+        { output: output[0].generated_text },
       );
-      console.log(raw);
     }
   }
 

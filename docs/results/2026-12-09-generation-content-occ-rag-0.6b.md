@@ -73,6 +73,7 @@ Time per question: 2,792–15,856 ms. The first question took 4,095 ms.
   - 2 No answer within 512 tokens; was "Not enough information".
 
 #### Conclusion
+
 Unfortunately, this run was arguably worse. The new addition to 21 that Claude provided the code is invented and false. The reasoning seems to improve slightly, but doesn't result in actual answers. I feel like I'm chasing my tail a little bit here. I still have at least one model left I wanted to try. I think it's a good time to see how that's doing and then potentially choose one that is good enough and move on.
 
 ## Raw output
@@ -82,6 +83,7 @@ The model's output for each question whose chunks changed, special tokens includ
 <details>
 <summary>2: What has she built before?</summary>
 
+<!-- prettier-ignore -->
 ```
 The question asks "What has she built before?" in the context of Marissa (implied by the sources). I need to identify a specific project or entity that Marissa built prior to her current work or general experience described in the sources.<|query_analysis_end|>
 <|source_analysis_start|>
@@ -176,4 +178,5 @@ Not enough information<|answer_end|>
 </details>
 
 ## Observations
+
 Moving on to test the next model to establish baselines. The content changes so far have not seemed to help either models, so I will not commit those changes just to revert since there is already a record of what those changes are in a single commit.
